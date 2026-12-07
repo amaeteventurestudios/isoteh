@@ -1,0 +1,23 @@
+{
+  "note": "The studio's own places: Isoteh Discover starts on them. Each gets property pr_h_<key> and strip slot sl_d_<key> (paste <div data-isoteh-discover=\"sl_d_<key>\"></div> and the /s/discover.js script). The page list is read from llms.txt and sitemap.xml unless feed is set. promos: pages of our own (the books, once picked) shown across the network like traded cards: { title, about, image, url, keywords }.",
+  "org": { "id": "ac_house_avs", "name": "Amaete Venture Studios", "website": "https://amaete.com" },
+  "places": [
+    { "key": "cutaways", "name": "Amaete Cutaways", "url": "https://cutaways.amaete.com/", "keywords": "how things work, machines, engineering, science, crafts, inside, cutaway" },
+    { "key": "chemlab", "name": "Amaete Chem Lab", "url": "https://chemlab.amaete.com/", "keywords": "chemistry, science, lab, experiments, reactions, elements, school" },
+    { "key": "circuits", "name": "Amaete Circuits", "url": "https://circuits.amaete.com/", "keywords": "electronics, arduino, circuits, coding, engineering, maker" },
+    { "key": "esp32", "name": "Amaete ESP32 Labs", "url": "https://esp32.amaete.com/", "keywords": "electronics, esp32, hardware, iot, coding, maker" },
+    { "key": "kits", "name": "Amaete Kits", "url": "https://kits.amaete.com/", "keywords": "robot, robotics, kits, electronics, esp32, maker, kids" },
+    { "key": "build", "name": "Amaete Build", "url": "https://build.amaete.com/", "keywords": "ai, machine learning, engineering, coding, neural networks, lessons" },
+    { "key": "mathin3d", "name": "Math in 3D", "url": "https://mathin3d.amaete.com/", "keywords": "math, geometry, school, lessons, kids, learning" },
+    { "key": "dof", "name": "Amaete DoF Simulator", "url": "https://dof-simulator.amaete.com/", "keywords": "photography, camera, lens, depth of field, optics" },
+    { "key": "worlds", "name": "Amaete 3D Worlds", "url": "https://worlds.amaete.com/", "keywords": "3d, places, africa, cities, travel, history" },
+    { "key": "afrorama", "name": "Afrorama", "url": "https://afrorama.amaete.com/", "keywords": "3d, places, africa, miniature, diorama, travel" },
+    { "key": "corso", "name": "Aja M-9", "url": "https://corso.amaete.com/", "keywords": "robot, robotics, dog, engineering, 3d" },
+    { "key": "prebuild", "name": "Amaete Prebuild", "url": "https://prebuild.amaete.com/", "keywords": "architecture, containers, homes, building, design" },
+    { "key": "savvyme", "name": "SavvyMe", "url": "https://savvyme.amaete.com/", "kind": "app", "keywords": "learning, daily lessons, science, ai, electronics, streaks" },
+    { "key": "agp", "name": "Agent Grand Prix", "url": "https://agentgrandprix.com/", "kind": "game", "keywords": "game, racing, cars, formula, ai agents, strategy" },
+    { "key": "warfront", "name": "Agent Warfront", "url": "https://warfront.noveniqe.com/", "kind": "game", "keywords": "game, strategy, tanks, war, ai agents" },
+    { "key": "anansora", "name": "Anansora", "url": "https://anansora.noveniqe.com/", "kind": "game", "keywords": "game, story, adventure, myths, ai, text adventure" }
+  ],
+  "promos": []
+}

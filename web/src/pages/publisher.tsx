@@ -20,7 +20,7 @@ import { cn } from '@/lib/utils';
 import { toast } from 'sonner';
 
 export const KIND: Record<string, string> = { site: 'Website or blog', newsletter: 'Newsletter', app: 'App or chat', game: 'Game', creator: 'Creator channel' };
-export const FORMAT: Record<string, string> = { banner: 'Banner', native: 'Native card', email: 'Newsletter block', game: 'In-game board', creator: 'Sponsored post' };
+export const FORMAT: Record<string, string> = { banner: 'Banner', native: 'Native card', email: 'Newsletter block', game: 'In-game board', creator: 'Sponsored post', discover: 'Discover strip' };
 export const BOOKING: Record<string, [string, string]> = { requested: ['Waiting for the owner', 'warn'], awaiting_payment: ['Waiting for payment', 'warn'], paid: ['Paid, starts soon', 'ok'], live: ['Running', 'ok'],
   settled: ['Done, owner paid', ''], declined: ['Declined', 'bad'], cancelled: ['Cancelled', ''], expired: ['Expired', ''], disputed: ['Disputed', 'bad'], refunded: ['Refunded', ''] };
 export function BookingBadge({ s }: { s: string }) {

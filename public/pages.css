@@ -17,7 +17,8 @@
 .pg-body { max-width: 760px; }
 .pg .wk-doc > h2:first-child, .pg .wk-doc > .call:first-child + h2 { margin-top: 8px; }
 .pg-cta { display: flex; flex-wrap: wrap; gap: 10px; margin: 0 0 40px; }
-.pg-cta .btn { text-decoration: none; }
+.pg-cta .btn { text-decoration: none; color: var(--t); }
+.pg-cta .btn.ghost { color: var(--ink); }
 .pg-more { margin-top: 28px; }
 
 /* brand assets */

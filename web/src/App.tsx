@@ -15,6 +15,7 @@ import { Events } from '@/pages/events';
 import { Audiences } from '@/pages/audiences';
 import { Settings } from '@/pages/settings';
 import { FindSpace, Places, Bookings, Earnings, Reports, Review, PayPage } from '@/pages/publisher';
+import { Discover } from '@/pages/discover';
 
 export function App() {
   const [site, setSite] = React.useState<Site | null>(null);
@@ -25,7 +26,7 @@ export function App() {
     try { setWs(await api<Workspace>('/v1/workspace')); } catch (e: any) { if (e.status === 401) setWs(null); else throw e; }
   }, []);
   React.useEffect(() => { api('/v1/me').then((r) => { setSite(r); document.title = r.brand; }).catch(() => setSite({ brand: 'Isoteh' } as Site)); reload(); }, [reload]);
-  React.useEffect(() => { const m = loc.pathname.match(/^\/app\/(places|bookings|earnings|reports)/); if (m && mode !== 'publisher') { setModeState('publisher'); saveMode('publisher'); } }, [loc.pathname, mode]);
+  React.useEffect(() => { const m = loc.pathname.match(/^\/app\/(places|discover|bookings|earnings|reports)/); if (m && mode !== 'publisher') { setModeState('publisher'); saveMode('publisher'); } }, [loc.pathname, mode]);
   const setMode = (m: 'advertiser' | 'publisher') => { setModeState(m); saveMode(m); };
   const signOut = async () => { await api('/v1/auth/logout', {}).catch(() => {}); setWs(null); };
 
@@ -53,6 +54,7 @@ export function App() {
                 <Route path="/app/settings" element={<Settings />} />
                 <Route path="/app/find" element={<FindSpace />} />
                 <Route path="/app/places" element={<Places />} />
+                <Route path="/app/discover" element={<Discover />} />
                 <Route path="/app/bookings" element={<Bookings />} />
                 <Route path="/app/earnings" element={<Earnings />} />
                 <Route path="/app/reports" element={<Reports />} />
