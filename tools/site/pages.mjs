@@ -46,6 +46,24 @@ ${MONEY}
 <h2>Works where you publish</h2>
 <p>Websites and blogs, WordPress, Ghost, beehiiv, Kit, Mailchimp, Brevo, Substack, apps and chat, Three.js games and any engine through the API. See the <a href="/docs/integration-guide">integration guide</a>.</p>` },
 
+  { slug: 'discover', title: 'Isoteh Discover', lede: 'A “Recommended for you” strip for curious people. Keep your readers, trade readers with places like yours, and earn from clean sponsored cards.', wide: true,
+    body: `
+<div class="pg-cta"><a class="btn lg" href="/app/discover">Add Discover to your place</a><a class="btn lg ghost" href="#how">How it works</a></div>
+<div data-isoteh-discover="sl_d_cutaways" data-title="A live strip from our own network"></div>
+<script async src="/s/discover.js"></script>
+<h2 id="how">Six cards, three jobs</h2>
+${cards([['/app/discover', 'Two of your own pages', 'More of what you made, picked to fit the page the reader is on. It keeps readers with you, which is the first reason to add it.'], ['/app/discover', 'Two traded cards', 'Pages from other Discover places on the same topics. For every two you show, one of yours is shown somewhere else. No money changes hands.'], ['/app/discover', 'Two sponsored cards', 'Paid cards with a clear Sponsored label. You keep 70%. Until there are paid cards for your topic, those spaces go to traded cards.']])}
+<h2>For curious people, not clickbait</h2>
+<p>Discover is built for science, learning, indie games, books and newsletters. Every sponsored headline is checked: no “doctors hate this”, no secret tricks, no stacked exclamation marks. Every card has a real page behind it.</p>
+<h2>Picked by the page, never by the person</h2>
+<p>Cards are matched by what the page is about, and by which cards readers of the whole network pick. We store nothing about the reader: no cookies, no profiles, no following people from site to site. We measure the card, not the person.</p>
+<h2>Works where you publish</h2>
+${table(['Where', 'How'], [['Websites and blogs', 'One line of code under your article, or the WordPress shortcode'], ['Newsletters', 'A ready-made block for each issue, the same cards in every inbox'], ['Games and apps', 'A “More to play” shelf you draw in your own style, from a small module'], ['Any page list', 'We read your llms.txt, sitemap.xml or JSON feed every 12 hours and fill each card from the page itself']])}
+<h2>For brands</h2>
+<p>Run a pay-per-click campaign with a headline, a line and a picture, matched to topics you pick. You pay only for clicks. The same campaign can be downloaded as a ready upload file for Taboola, Outbrain or Meta, so one card can run on bigger networks too.</p>
+<h2>What it costs</h2>
+<p>Joining is free. The traded cards are free. On sponsored cards, the place keeps 70% and Isoteh keeps 30%.</p>` },
+
   // ---- company ----
   { slug: 'about', title: 'About Isoteh', lede: 'Advertising on your terms. We are building the ad network for the people who own the page.', wide: true,
     body: `

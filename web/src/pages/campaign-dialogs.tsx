@@ -23,19 +23,20 @@ const Cur = ({ value, onChange }: { value: string; onChange: (v: string) => void
 };
 
 export function CampaignDialog({ open, onOpenChange, onDone }: { open: boolean; onOpenChange: (o: boolean) => void; onDone: (c: any, next: boolean) => void }) {
-  const [kind, setKind] = React.useState<'network' | 'direct'>('network');
-  const [f, setF] = React.useState({ name: '', currency: 'USD', budget: '', cpm: '5', daily_views: '', starts: '', ends: '', keywords: '', countries: '' });
+  const [kind, setKind] = React.useState<'network' | 'click' | 'direct'>('network');
+  const [f, setF] = React.useState({ name: '', currency: 'USD', budget: '', cpm: '5', cpc: '0.40', daily_views: '', starts: '', ends: '', keywords: '', countries: '' });
   const { busy, error, setError, run } = useAction();
-  React.useEffect(() => { if (open) { setError(null); setKind('network'); setF({ name: '', currency: 'USD', budget: '', cpm: '5', daily_views: '', starts: '', ends: '', keywords: '', countries: '' }); } }, [open, setError]);
+  React.useEffect(() => { if (open) { setError(null); setKind('network'); setF({ name: '', currency: 'USD', budget: '', cpm: '5', cpc: '0.40', daily_views: '', starts: '', ends: '', keywords: '', countries: '' }); } }, [open, setError]);
   const set = (k: keyof typeof f) => (e: React.ChangeEvent<HTMLInputElement>) => setF({ ...f, [k]: e.target.value });
   const views = Number(f.budget) && Number(f.cpm) ? Math.floor((Number(f.budget) / Number(f.cpm)) * 1000) : 0;
   async function save(next: boolean) {
     let made: any;
     const ok = await run(async () => {
-      const body = kind === 'direct' ? { name: f.name, currency: f.currency } : {
-        name: f.name, currency: f.currency, budget: toMinor(f.budget, f.currency), cpm: toMinor(f.cpm, f.currency), daily_views: Number(f.daily_views) || 0,
+      const body: any = kind === 'direct' ? { name: f.name, currency: f.currency } : {
+        name: f.name, currency: f.currency, budget: toMinor(f.budget, f.currency), ...(kind === 'click' ? { cpc: toMinor(f.cpc, f.currency) } : { cpm: toMinor(f.cpm, f.currency) }), daily_views: Number(f.daily_views) || 0,
         starts: f.starts ? Date.parse(`${f.starts}T00:00:00Z`) : undefined, ends: f.ends ? Date.parse(`${f.ends}T23:59:59Z`) : undefined, keywords: f.keywords, countries: f.countries };
       if (kind === 'network' && (!body.budget || !body.cpm)) throw new Error('Set a budget and a price per 1,000 views');
+      if (kind === 'click' && (!body.budget || !body.cpc)) throw new Error('Set a budget and a price per click');
       made = (await api('/v1/campaigns', body)).campaign;
     });
     if (ok) { toast.success('Campaign saved as a draft'); onDone(made, next); }
@@ -46,21 +47,24 @@ export function CampaignDialog({ open, onOpenChange, onDone }: { open: boolean; 
         <DialogHeader><DialogTitle>New campaign</DialogTitle><DialogDescription>A campaign holds your budget. Ad groups pick the audience, and ads are what people see.</DialogDescription></DialogHeader>
         <form className="grid gap-5" onSubmit={(e) => { e.preventDefault(); save(true); }}>
           <Field label="Campaign name" htmlFor="c-name"><Input id="c-name" autoFocus value={f.name} onChange={set('name')} placeholder="Autumn launch" maxLength={80} /></Field>
-          <RadioGroup value={kind} onValueChange={(v) => setKind(v as 'network' | 'direct')} className="grid gap-2 sm:grid-cols-2">
+          <RadioGroup value={kind} onValueChange={(v) => setKind(v as 'network' | 'click' | 'direct')} className="grid gap-2 sm:grid-cols-3">
             {[['network', 'Pay per view', 'Runs across blogs, newsletters, games and apps that fit your audience. You pay for ads that were actually seen.'],
+              ['click', 'Pay per click', 'Sponsored cards in Discover strips under articles and in games. Native ads with a headline; you pay only when someone clicks.'],
               ['direct', 'Direct bookings', 'Book one place for set dates or posts. The price is the owner’s, paid up front.']].map(([v, t, d]) => (
               <Label key={v} htmlFor={`k-${v}`} className="flex cursor-pointer items-start gap-3 rounded-lg border p-3.5 font-normal has-[[data-state=checked]]:border-brand has-[[data-state=checked]]:bg-brand-soft/50">
                 <RadioGroupItem value={v} id={`k-${v}`} className="mt-0.5" /><span className="grid gap-1"><span className="font-medium">{t}</span><span className="text-xs leading-relaxed text-muted-foreground">{d}</span></span>
               </Label>
             ))}
           </RadioGroup>
-          {kind === 'network' ? <>
+          {kind !== 'direct' ? <>
             <div className="grid gap-4 sm:grid-cols-3">
               <Field label="Currency"><Cur value={f.currency} onChange={(v) => setF({ ...f, currency: v })} /></Field>
               <Field label="Total budget" htmlFor="c-budget"><Input id="c-budget" inputMode="decimal" value={f.budget} onChange={set('budget')} placeholder="500" /></Field>
-              <Field label="Price per 1,000 views" htmlFor="c-cpm"><Input id="c-cpm" inputMode="decimal" value={f.cpm} onChange={set('cpm')} /></Field>
+              {kind === 'click' ? <Field label="Price per click" htmlFor="c-cpc"><Input id="c-cpc" inputMode="decimal" value={f.cpc} onChange={set('cpc')} /></Field>
+                : <Field label="Price per 1,000 views" htmlFor="c-cpm"><Input id="c-cpm" inputMode="decimal" value={f.cpm} onChange={set('cpm')} /></Field>}
             </div>
-            {views > 0 && <p className="-mt-2 text-sm text-muted-foreground">About {new Intl.NumberFormat().format(views)} views for {money(toMinor(f.budget, f.currency), f.currency)}. A view counts only when half the ad was on screen for a second.</p>}
+            {kind === 'click' && Number(f.budget) > 0 && Number(f.cpc) > 0 && <p className="-mt-2 text-sm text-muted-foreground">About {new Intl.NumberFormat().format(Math.floor(Number(f.budget) / Number(f.cpc)))} clicks for {money(toMinor(f.budget, f.currency), f.currency)}. Headlines must say what the page really is; clickbait is turned away.</p>}
+            {kind === 'network' && views > 0 && <p className="-mt-2 text-sm text-muted-foreground">About {new Intl.NumberFormat().format(views)} views for {money(toMinor(f.budget, f.currency), f.currency)}. A view counts only when half the ad was on screen for a second.</p>}
             <div className="grid gap-4 sm:grid-cols-3">
               <Field label="Starts" htmlFor="c-starts" hint="Optional"><Input id="c-starts" type="date" value={f.starts} onChange={set('starts')} /></Field>
               <Field label="Ends" htmlFor="c-ends" hint="Optional"><Input id="c-ends" type="date" value={f.ends} min={f.starts} onChange={set('ends')} /></Field>

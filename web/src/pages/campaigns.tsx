@@ -58,7 +58,7 @@ export function Campaigns() {
     const m = (x?: Totals) => { const t = x ?? Z; return [t.views, t.clicks, t.views ? ((t.clicks / t.views) * 100).toFixed(2) : '', t.conversions]; };
     const cur = (minor: number, c: string) => (minor / 100).toFixed(2) + ` ${c}`;
     const out: (string | number)[][] = tab === 'campaigns'
-      ? [['Campaign', 'Status', 'Kind', 'Budget', 'Spend', 'Impressions', 'Clicks', 'CTR %', 'Conversions'], ...camps.map((c) => [c.name, c.status, c.cpm ? 'Pay per view' : 'Direct bookings', c.cpm ? cur(c.budget, c.currency) : '', cur(all.by.campaign[c.id]?.spend ?? 0, c.currency), ...m(all.by.campaign[c.id])])]
+      ? [['Campaign', 'Status', 'Kind', 'Budget', 'Spend', 'Impressions', 'Clicks', 'CTR %', 'Conversions'], ...camps.map((c) => [c.name, c.status, c.cpm ? 'Pay per view' : c.cpc ? 'Pay per click' : 'Direct bookings', c.cpm || c.cpc ? cur(c.budget, c.currency) : '', cur(all.by.campaign[c.id]?.spend ?? 0, c.currency), ...m(all.by.campaign[c.id])])]
       : tab === 'groups'
         ? [['Ad group', 'Campaign', 'Audience', 'Status', 'Spend', 'Impressions', 'Clicks', 'CTR %', 'Conversions'], ...groups.map((g) => [g.name, campName(g.campaign_id), g.audience ?? 'Everyone', g.status, cur(all.by.group[g.id]?.spend ?? 0, campCur(g.campaign_id)), ...m(all.by.group[g.id])])]
         : [['Ad', 'Sponsor', 'Campaign', 'Ad group', 'Review', 'Link', 'Impressions', 'Clicks', 'CTR %', 'Conversions'], ...ads.map((a) => [a.title || '(image)', a.sponsor, campName(a.campaign_id), groupName(a.group_id), a.review, a.url, ...m(all.by.ad[a.id])])];
@@ -135,20 +135,23 @@ export function Campaigns() {
               <thead><tr className="border-b text-left"><th className={cn(th, 'pl-5')}>Name</th><th className={th}>Status</th><th className={cn(th, 'text-right hidden lg:table-cell')}>Budget</th>{metricHeads}<th className={th}><span className="sr-only">Actions</span></th></tr></thead>
               <tbody>{camps.map((c) => (
                 <tr key={c.id} className="border-b last:border-0 hover:bg-accent/40">
-                  <td className={cn(td, 'pl-5')}><div className="font-medium">{c.name}</div><div className="text-xs text-muted-foreground">{c.cpm ? `${money(c.cpm, c.currency)} per 1,000 views` : 'Direct bookings'}{c.starts ? ` · from ${day(c.starts)}` : ''}</div></td>
+                  <td className={cn(td, 'pl-5')}><div className="font-medium">{c.name}</div><div className="text-xs text-muted-foreground">{c.cpm ? `${money(c.cpm, c.currency)} per 1,000 views` : c.cpc ? `${money(c.cpc, c.currency)} per click` : 'Direct bookings'}{c.starts ? ` · from ${day(c.starts)}` : ''}</div></td>
                   <td className={td}><StatusBadge status={c.status} /></td>
-                  <td className={cn(td, 'text-right tabular hidden lg:table-cell')}>{c.cpm ? <>{money(c.budget, c.currency)}<div className="text-xs text-muted-foreground">{money(c.spent, c.currency)} used</div></> : '—'}</td>
+                  <td className={cn(td, 'text-right tabular hidden lg:table-cell')}>{c.cpm || c.cpc ? <>{money(c.budget, c.currency)}<div className="text-xs text-muted-foreground">{money(c.spent, c.currency)} used</div></> : '—'}</td>
                   {metricsCells(all.by.campaign[c.id], c.currency)}
                   <td className={cn(td, 'pr-3 text-right')}>
                     <DropdownMenu>
                       <DropdownMenuTrigger asChild><Button variant="ghost" size="icon-sm" aria-label={`Actions for ${c.name}`}><IconDots /></Button></DropdownMenuTrigger>
                       <DropdownMenuContent align="end">
-                        {!!c.cpm && c.status !== 'active' && c.status !== 'ended' && <DropdownMenuItem onSelect={() => setStatus(c, 'active')}><IconPlayerPlay />Start</DropdownMenuItem>}
-                        {!!c.cpm && c.status === 'active' && <DropdownMenuItem onSelect={() => setStatus(c, 'paused')}><IconPlayerPause />Pause</DropdownMenuItem>}
+                        {!!(c.cpm || c.cpc) && c.status !== 'active' && c.status !== 'ended' && <DropdownMenuItem onSelect={() => setStatus(c, 'active')}><IconPlayerPlay />Start</DropdownMenuItem>}
+                        {!!(c.cpm || c.cpc) && c.status === 'active' && <DropdownMenuItem onSelect={() => setStatus(c, 'paused')}><IconPlayerPause />Pause</DropdownMenuItem>}
                         <DropdownMenuItem onSelect={() => open('group', { campaign_id: c.id })}><IconPlus />Add ad group</DropdownMenuItem>
                         <DropdownMenuItem onSelect={() => open('ad', { campaign_id: c.id })}><IconPlus />Add ad</DropdownMenuItem>
                         <DropdownMenuItem onSelect={() => { setTab('ads'); params.set('c', c.id); setParams(params); }}>See its ads</DropdownMenuItem>
-                        {!!c.cpm && c.status !== 'ended' && <><DropdownMenuSeparator /><DropdownMenuItem variant="destructive" onSelect={() => setStatus(c, 'ended')}><IconPlayerStop />End and return budget</DropdownMenuItem></>}
+                        <DropdownMenuSeparator />
+                        <DropdownMenuLabel className="text-xs font-normal text-muted-foreground">Run it on another network too</DropdownMenuLabel>
+                        {[['taboola', 'Taboola'], ['outbrain', 'Outbrain'], ['meta', 'Meta']].map(([k, l]) => <DropdownMenuItem key={k} asChild><a href={`/v1/campaigns/${c.id}/export?to=${k}`} download><IconDownload />{l} upload file</a></DropdownMenuItem>)}
+                        {!!(c.cpm || c.cpc) && c.status !== 'ended' && <><DropdownMenuSeparator /><DropdownMenuItem variant="destructive" onSelect={() => setStatus(c, 'ended')}><IconPlayerStop />End and return budget</DropdownMenuItem></>}
                       </DropdownMenuContent>
                     </DropdownMenu>
                   </td>

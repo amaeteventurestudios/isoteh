@@ -100,3 +100,21 @@ file, and the spare address `ads.129-146-26-28.sslip.io`. The live address is `i
 6. Unity and Godot packages (the JSON API and rules already work for any engine).
 7. Email notices (booking requests, payments, payouts); today everything shows in the dashboard.
 8. Video ads, and car liveries and track signs inside Agent Grand Prix itself.
+
+## Discover (added 7 Dec 2026)
+
+A "Recommended for you" strip inside Isoteh: six cards, two of the place's own pages, two traded from other Discover
+places (show two, earn one) and two sponsored (pay per click, the place keeps 70%). Unfilled sponsored spaces go to
+traded cards.
+
+- Engine: `lib/discover.mjs` (tables `discover_items`, `discover_trade`, `discover_stats`, `discover_issues`). Cards come
+  from each place's `llms.txt`, `sitemap.xml` or JSON feed, read every 12 hours; each card's title, line and picture come
+  from the page's own head. Ranking: topic-word overlap weighted by rarity, times what readers network-wide click, plus a
+  little shuffle. No reader data is stored.
+- Public: `GET /v1/discover?slot=&url=&title=`, view beacon `/t/dv`, click `/dc`, newsletter block `/e/d/<slot>/kit?i=ISSUE`.
+- Embeds: `<div data-isoteh-discover="SLOT"></div><script async src="https://isoteh.amaete.com/s/discover.js"></script>`,
+  WordPress `[isoteh discover="SLOT"]`, games `sdk/discover/isoteh-discover.mjs` (`getDiscover`).
+- Our own 16 places are seeded from `discover/house.json` (org `ac_house_avs`, slots `sl_d_<key>`). Books go in `promos`.
+- Dashboard: `/app/discover`. Brands: campaigns take `cpc`; `/v1/campaigns/:id/export?to=taboola|outbrain|meta` gives a CSV.
+- Not built: Prebid and pushing campaigns straight into Taboola, Outbrain or Meta (needs their accounts). Gorse was left
+  out on purpose (no-dependency rule); the built-in click learning does the same job at this size.

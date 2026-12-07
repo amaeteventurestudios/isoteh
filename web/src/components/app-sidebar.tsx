@@ -1,6 +1,6 @@
 import * as React from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import {
+import { IconSparkles,
   IconLayoutDashboard, IconSpeakerphone, IconActivityHeartbeat, IconUsersGroup, IconSettings, IconLayoutSidebarLeftCollapse,
   IconLayoutSidebarLeftExpand, IconLifebuoy, IconBrandSlack, IconSelector, IconCheck, IconPlus, IconCalendarEvent, IconBuildingStore,
   IconCalendarCheck, IconCash, IconChartBar, IconShieldCheck, IconLogout, IconSun, IconMoon, IconDeviceDesktop, IconUser, IconWorldSearch,
@@ -33,6 +33,7 @@ const ADVERTISER = [
 const PUBLISHER = [
   { to: '/app/dashboard', label: 'Dashboard', icon: IconLayoutDashboard },
   { to: '/app/places', label: 'Places', icon: IconBuildingStore },
+  { to: '/app/discover', label: 'Discover', icon: IconSparkles },
   { to: '/app/bookings', label: 'Bookings', icon: IconCalendarCheck },
   { to: '/app/earnings', label: 'Earnings', icon: IconCash },
   { to: '/app/reports', label: 'Reports', icon: IconChartBar },
