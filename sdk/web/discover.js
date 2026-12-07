@@ -13,7 +13,7 @@
   var server = (me && me.src ? new URL(me.src) : location).origin;
   window.__isotehDiscover = { server: server, version: 1 };
 
-  var CSS = ':host{display:block;margin:32px auto;max-width:1200px;font:15px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:inherit;text-align:left}' +
+  var CSS = ':host{display:block;box-sizing:border-box;margin:32px auto;max-width:1232px;padding:0 16px;font-family:inherit;font-size:15px;line-height:1.4;font-weight:400;letter-spacing:normal;text-transform:none;color:inherit;text-align:left}' +
     ':host([data-theme=dark]){color:#f2efe9}:host([data-theme=light]){color:#1d1b18}' +
     '.hd{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:0 0 12px}' +
     'h2{font:inherit;font-size:18px;font-weight:700;margin:0;letter-spacing:-.01em}' +
@@ -36,6 +36,13 @@
 
   function render(host, data) {
     var root = host.shadowRoot || host.attachShadow({ mode: 'open' });
+    // the page's own CSS beats :host, so the box is set on the element itself (allowed under a strict CSP)
+    var hs = host.style, cs = getComputedStyle(host);
+    if (!hs.boxSizing) hs.boxSizing = 'border-box';
+    if (cs.maxWidth === 'none') hs.maxWidth = '1232px';
+    if (!hs.marginLeft) { hs.marginLeft = 'auto'; hs.marginRight = 'auto'; }
+    if (!hs.marginTop && parseFloat(cs.marginTop) < 8) { hs.marginTop = '32px'; hs.marginBottom = '32px'; }
+    if (!hs.paddingLeft && parseFloat(cs.paddingLeft) < 8) { hs.paddingLeft = '16px'; hs.paddingRight = '16px'; }
     root.innerHTML = '';
     if (!data.cards || !data.cards.length) { host.style.display = 'none'; return null; }
     // a constructed sheet works under a strict Content-Security-Policy (no inline styles); <style> is the fallback
